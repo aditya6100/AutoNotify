@@ -1,0 +1,95 @@
+{
+  "name": "AutoNotify - Daily Sales & Inventory Alert",
+  "trigger": {
+    "type": "schedule",
+    "frequency": "daily",
+    "time": "08:00"
+  },
+  "steps": [
+    {
+      "id": "step_1",
+      "name": "Read Sales Data",
+      "action": "read_file",
+      "inputs": {
+        "source": "datasource:sales_data_file",
+        "format": "csv"
+      },
+      "outputs": {
+        "sales_records": "step_1.parsed_data"
+      }
+    },
+    {
+      "id": "step_2",
+      "name": "Process Data and Calculate Metrics",
+      "action": "run_script",
+      "inputs": {
+        "script_path": "scripts:process_sales.py",
+        "data": "step_1.outputs.sales_records",
+        "config_path": "config.yaml"
+      },
+      "outputs": {
+        "total_revenue": "step_2.script_output.total_revenue",
+        "low_stock_products": "step_2.script_output.low_stock_products",
+        "revenue_alert_triggered": "step_2.script_output.revenue_alert",
+        "stock_alert_triggered": "step_2.script_output.stock_alert"
+      }
+    },
+    {
+      "id": "step_3",
+      "name": "Check for Alert Conditions",
+      "type": "condition.or",
+      "conditions": [
+        {
+          "variable": "step_2.outputs.revenue_alert_triggered",
+          "operator": "is",
+          "value": true
+        },
+        {
+          "variable": "step_2.outputs.stock_alert_triggered",
+          "operator": "is",
+          "value": true
+        }
+      ],
+      "on_true": [
+        "step_4_generate_report"
+      ],
+      "on_false": [
+        "step_final_end"
+      ]
+    },
+    {
+      "id": "step_4_generate_report",
+      "name": "Generate Summary Report",
+      "action": "compose_text",
+      "inputs": {
+        "template": "templates/email_summary.txt",
+        "data": {
+          "revenue": "step_2.outputs.total_revenue",
+          "low_stock_items": "step_2.outputs.low_stock_products"
+        }
+      },
+      "outputs": {
+        "report_body": "step_4.composed_text"
+      }
+    },
+    {
+      "id": "step_5_send_notification",
+      "name": "Send Email to Stakeholders",
+      "action": "send_email",
+      "inputs": {
+        "to": "config:recipient_emails",
+        "subject": "Daily Alert: Critical Sales & Inventory Update",
+        "body": "step_4.outputs.report_body",
+        "format": "html"
+      },
+      "next_step": "step_final_end"
+    }
+  ],
+  "end_nodes": [
+    {
+      "id": "step_final_end",
+      "name": "End Workflow",
+      "status": "success"
+    }
+  ]
+}

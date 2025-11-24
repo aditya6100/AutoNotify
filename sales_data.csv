@@ -1,0 +1,10 @@
+ProductID,ProductName,Price,QuantitySold,StockLevel
+P1001,Quantum SSD 1TB,119.99,10,15
+P1002,HyperCore i9 CPU,499.50,5,55
+P1003,AetherRAM 16GB DDR5,89.99,15,30
+P1004,Photon RTX 5090 GPU,2200.00,1,25
+P1001,Quantum SSD 1TB,119.99,2,15
+P1005,Omega Cooling Fan,55.75,20,8
+P1002,HyperCore i9 CPU,499.50,3,55
+P1006,NanoCase Mini-ITX,95.00,8,19
+P1003,AetherRAM 16GB DDR5,89.99,5,30

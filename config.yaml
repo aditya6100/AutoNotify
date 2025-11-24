@@ -1,0 +1,19 @@
+# Configuration for AutoNotify Workflow
+
+# -- Thresholds --
+# If total revenue is below this value, a notification will be triggered.
+revenue_threshold: 5000.00
+
+# If a product's stock count is below this value, a notification will be triggered.
+stock_threshold: 20
+
+# -- Email Configuration --
+# List of stakeholder email addresses to notify.
+recipient_emails:
+  - 'manager@example.com'
+  - 'sales.lead@example.com'
+  - 'inventory.control@example.com'
+
+# -- Data Source --
+# Path to the sales data file.
+sales_data_file: 'sales_data.csv'
